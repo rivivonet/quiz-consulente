@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1e3a8a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Quiz Consulente Automobilistico</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="btn-home" class="icon-btn" title="Torna alla Home" aria-label="Home" hidden>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        </button>
+        <div class="brand">
+          <span class="brand-title">Quiz Consulente</span>
+          <span class="brand-sub" id="topbar-subtitle">2.985 quesiti ufficiali</span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div id="exam-timer" class="timer-pill" hidden>02:00:00</div>
+        <button id="btn-settings" class="icon-btn" title="Impostazioni &amp; API Key" aria-label="Impostazioni">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main id="main-content" class="main-content">
+      <!-- Loading view -->
+      <section id="view-loading" class="card center-card">
+        <div class="spinner"></div>
+        <p>Caricamento banca dati quiz…</p>
+      </section>
+
+      <!-- Home view -->
+      <section id="view-home" class="view" hidden>
+        <div id="api-banner" class="banner banner-warn" hidden>
+          <div>
+            <strong>Spiegazioni AI non attive:</strong> inserisci la tua API key gratuita di Google Gemini nelle
+            <button type="button" class="link-btn" id="btn-banner-settings">Impostazioni</button>
+            per ottenere la spiegazione automatica quando sbagli.
+          </div>
+        </div>
+
+        <div class="hero-grid">
+          <div class="card mode-card mode-exam">
+            <div class="mode-badge">Regole ufficiali</div>
+            <h2>Simulazione Esame</h2>
+            <p>
+              <strong>25 domande</strong> (5 per disciplina) in <strong>2 ore</strong>.
+              Superi l'esame con almeno <strong>4 risposte esatte per disciplina</strong> (max 1 errore per materia, totale &ge; 20/25).
+            </p>
+            <button id="btn-start-exam" class="btn btn-primary btn-block">Inizia Simulazione Esame</button>
+          </div>
+
+          <div class="card mode-card">
+            <div class="mode-badge badge-soft">Studio veloce</div>
+            <h2>Allenamento Random</h2>
+            <p>Scegli il numero di domande e la materia, con verifica immediata e spiegazione sugli errori.</p>
+
+            <div class="form-row">
+              <label for="practice-serie">Disciplina</label>
+              <select id="practice-serie">
+                <option value="ALL">Tutte le discipline (misto)</option>
+                <option value="A">Serie A – Circolazione stradale (1.187)</option>
+                <option value="B">Serie B – Trasporto di merci (334)</option>
+                <option value="C">Serie C – Navigazione (555)</option>
+                <option value="D">Serie D – P.R.A. (322)</option>
+                <option value="E">Serie E – Regime tributario (587)</option>
+              </select>
+            </div>
+
+            <div class="form-row">
+              <label>Numero domande</label>
+              <div class="chip-group" id="practice-count-chips">
+                <button type="button" class="chip active" data-count="5">5</button>
+                <button type="button" class="chip" data-count="10">10</button>
+                <button type="button" class="chip" data-count="20">20</button>
+                <button type="button" class="chip" data-count="30">30</button>
+              </div>
+            </div>
+
+            <button id="btn-start-practice" class="btn btn-secondary btn-block">Avvia Allenamento</button>
+          </div>
+        </div>
+
+        <div class="card stats-card">
+          <div class="stats-header">
+            <h3>I tuoi progressi</h3>
+            <div class="stats-actions">
+              <button id="btn-start-mistakes" class="btn btn-outline btn-sm" disabled>
+                Ripassa errori (<span id="mistakes-count">0</span>)
+              </button>
+              <button id="btn-reset-stats" class="btn btn-ghost btn-sm">Azzera</button>
+            </div>
+          </div>
+          <div id="stats-grid" class="stats-grid"></div>
+        </div>
+      </section>
+
+      <!-- Quiz view (used for both Exam & Practice) -->
+      <section id="view-quiz" class="view" hidden>
+        <div class="quiz-progress-bar">
+          <div class="quiz-progress-meta">
+            <span id="quiz-counter">Domanda 1 / 25</span>
+            <span id="quiz-serie-pill" class="serie-pill">Serie A</span>
+          </div>
+          <div class="progress-track">
+            <div id="quiz-progress-fill" class="progress-fill" style="width: 4%"></div>
+          </div>
+        </div>
+
+        <div id="exam-nav-dots" class="exam-dots" hidden></div>
+
+        <article class="card question-card">
+          <div class="question-meta">
+            <span id="question-id" class="qid">A0001</span>
+            <span id="question-disciplina" class="qdisc">La circolazione stradale</span>
+          </div>
+          <h2 id="question-text" class="question-text"></h2>
+
+          <div id="options-list" class="options-list"></div>
+
+          <div id="feedback-box" class="feedback-box" hidden>
+            <div id="feedback-status" class="feedback-status"></div>
+            <div id="ai-explanation-box" class="ai-box" hidden>
+              <div class="ai-box-header">
+                <span>Spiegazione</span>
+                <button id="btn-retry-ai" type="button" class="link-btn" hidden>Rigenera</button>
+              </div>
+              <div id="ai-explanation-text" class="ai-box-body"></div>
+            </div>
+            <div id="ai-no-key-hint" class="ai-hint" hidden>
+              Imposta una API key Gemini nelle <button type="button" class="link-btn" id="btn-inline-settings">Impostazioni</button> per vedere la spiegazione automatica.
+            </div>
+          </div>
+        </article>
+
+        <div class="quiz-footer">
+          <button id="btn-prev-q" class="btn btn-outline">Precedente</button>
+          <div class="quiz-footer-right">
+            <button id="btn-finish-exam" class="btn btn-danger-outline" hidden>Consegna Esame</button>
+            <button id="btn-next-q" class="btn btn-primary">Successiva</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Results view -->
+      <section id="view-results" class="view" hidden>
+        <div id="result-summary-card" class="card result-card"></div>
+
+        <div class="card">
+          <div class="results-filter-row">
+            <h3>Dettaglio risposte</h3>
+            <label class="toggle-label">
+              <input type="checkbox" id="chk-only-wrong" />
+              <span>Mostra solo errori</span>
+            </label>
+          </div>
+          <div id="results-review-list" class="review-list"></div>
+        </div>
+
+        <div class="results-actions">
+          <button id="btn-results-home" class="btn btn-secondary">Torna alla Home</button>
+          <button id="btn-results-retry" class="btn btn-primary">Nuova sessione</button>
+        </div>
+      </section>
+
+      <!-- Settings Modal -->
+      <div id="modal-settings" class="modal-backdrop" hidden>
+        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+          <div class="modal-header">
+            <h3 id="settings-title">Impostazioni</h3>
+            <button id="btn-close-settings" class="icon-btn" aria-label="Chiudi">&times;</button>
+          </div>
+          <div class="modal-body">
+            <div class="form-row">
+              <label for="input-gemini-key">Google Gemini API Key (gratuita)</label>
+              <input type="password" id="input-gemini-key" placeholder="AIza..." autocomplete="off" />
+              <small class="help-text">
+                Salvata solo nel tuo browser (<code>localStorage</code>). Ottienila gratis su Google AI Studio.
+              </small>
+            </div>
+
+            <div class="form-row">
+              <label for="select-gemini-model">Modello Gemini</label>
+              <select id="select-gemini-model">
+                <option value="gemini-2.5-flash">gemini-2.5-flash (Consigliato, veloce)</option>
+                <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Leggerissimo)</option>
+                <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+              </select>
+            </div>
+
+            <div class="form-row">
+              <label class="toggle-label">
+                <input type="checkbox" id="chk-auto-explain" checked />
+                <span>Spiega automaticamente quando sbaglio in allenamento</span>
+              </label>
+            </div>
+
+            <div class="form-row">
+              <label class="toggle-label">
+                <input type="checkbox" id="chk-shuffle-options" checked />
+                <span>Mescola l'ordine delle 3 opzioni di risposta</span>
+              </label>
+            </div>
+
+            <div id="api-test-result" class="test-result" hidden></div>
+          </div>
+          <div class="modal-footer">
+            <button id="btn-test-api" type="button" class="btn btn-outline">Testa API Key</button>
+            <button id="btn-save-settings" type="button" class="btn btn-primary">Salva</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

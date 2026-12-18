@@ -19,9 +19,10 @@ const state = {
   byId: {},
   settings: {
     geminiKey: "",
-    geminiModel: "gemini-2.5-flash",
+    geminiModel: "gemini-3.5-flash-lite",
     autoExplain: true,
     shuffleOptions: true,
+    theme: "dark",
   },
   stats: { A: { total: 0, correct: 0 }, B: { total: 0, correct: 0 }, C: { total: 0, correct: 0 }, D: { total: 0, correct: 0 }, E: { total: 0, correct: 0 } },
   mistakes: [], // array of question IDs
@@ -35,7 +36,13 @@ const $ = (id) => document.getElementById(id);
 function loadStorage() {
   try {
     const s = JSON.parse(localStorage.getItem(STORAGE_KEYS.settings) || "null");
-    if (s) state.settings = { ...state.settings, ...s };
+    if (s) {
+      state.settings = { ...state.settings, ...s };
+      if (state.settings.geminiModel === "gemini-2.5-flash" || state.settings.geminiModel === "gemini-2.0-flash") {
+        state.settings.geminiModel = "gemini-3.5-flash-lite";
+        saveSettings();
+      }
+    }
   } catch {}
   try {
     const st = JSON.parse(localStorage.getItem(STORAGE_KEYS.stats) || "null");
@@ -419,7 +426,7 @@ async function fetchAndRenderExplanation(item, cacheKey) {
 
 async function requestGeminiExplanation(question, wrongText, correctText) {
   const apiKey = state.settings.geminiKey.trim();
-  const model = state.settings.geminiModel || "gemini-2.5-flash";
+  const model = state.settings.geminiModel || "gemini-3.5-flash-lite";
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
   const prompt = [
@@ -612,6 +619,13 @@ function escapeHtml(str) {
     .replace(/"/g, "&quot;");
 }
 
+function applyTheme() {
+  const isLight = state.settings.theme === "light";
+  document.documentElement.setAttribute("data-theme", isLight ? "light" : "dark");
+  $("icon-sun").hidden = isLight;
+  $("icon-moon").hidden = !isLight;
+}
+
 function openSettings() {
   $("input-gemini-key").value = state.settings.geminiKey;
   $("select-gemini-model").value = state.settings.geminiModel;
@@ -639,6 +653,11 @@ function bindEvents() {
   });
 
   $("btn-settings").addEventListener("click", openSettings);
+  $("btn-theme").addEventListener("click", () => {
+    state.settings.theme = state.settings.theme === "light" ? "dark" : "light";
+    applyTheme();
+    saveSettings();
+  });
   $("btn-banner-settings").addEventListener("click", openSettings);
   $("btn-inline-settings").addEventListener("click", openSettings);
   $("btn-close-settings").addEventListener("click", closeSettings);
@@ -780,6 +799,7 @@ function bindEvents() {
 
 async function init() {
   loadStorage();
+  applyTheme();
   bindEvents();
 
   try {
